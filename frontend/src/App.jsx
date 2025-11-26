@@ -2,64 +2,52 @@ import React,   { useState } from 'react';
 
 
 function App() {
-  const [prefs,setPrefs] = useState({
-    subscribed:false,
-    role:"student",
-    theme:"light"
-  });
+  const[data, setData] = useState({email:"",password:""});
+  const[errors, setErrors] = useState({});
 
-  const handleCheckbox = (e) => {
-    setPrefs((prev) => ({...prev,subscribed:e.target.checked}));
+  const handleChange =(e) => {
+    setData((prev) => ({...prev,[e.target.name]:e.target.value}));
   };
 
-  const handleRadio = (e) => {
-    setPrefs((prev) => ({...prev,role:e.target.value}));
-  };
-
-  const handleSelect = (e) => {
-    setPrefs((prev) => ({...prev,theme:e.target.value}));
+  const validate = () => {
+    const errs = {};
+    if(!data.email.includes("@")) errs.email = "Invalid email";
+    if(data.password.length < 6) errs.password = "Atleast 6 characters required";
+    return errs;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Preferences:", prefs);
+    const errs =validate();
+    if(Object.keys(errs).length) {
+
+      setErrors(errs);
+    } else {
+      console.log("Registered",data);
+      setErrors({});
+    }
   };
 
   return(
-    <form onSubmit={handleSubmit} aria-label="Preferences form">
-      <label htmlFor='subscribe'>
-        <input
-        id="subscribe"
-        name="subscribed"
-        type="checkbox"
-        checked={prefs.subscribed}
-        onChange={handleCheckbox}
-        />
-        Subscribe to newsletter
-      </label>
-      <fieldset>
-        <legend>Role</legend>
+    <form onSubmit={handleSubmit}>
+      <input
+      name="email"
+      value={data.email}
+      onChange={handleChange}
+      placeholder='Email'/>
 
-        <label>
-          <input
-          type="radio"
-          name="role"
-          value="instructor"
-          checked={prefs.role === "instructor"}
-          onChange={handleRadio}/>
-          Instructor
-        </label>
-      </fieldset>
+      {errors.email && <p style={{color:"red"}}>{errors.email}</p>}
 
-      <label htmlFor='theme'>
-        Theme
-        <select id="theme" value={prefs.theme} onChange={handleSelect}>
-          <option value="light">Light Theme</option>
-          <option value="dark">Dark Theme</option>
-        </select>
-      </label>
+      <input
+      type="password"
+      name="password"
+      value={data.password}
+      onChange={handleChange}
+      placeholder='Password'/>
 
-      <button type="submit">Save</button>
+      {errors.password && <p style={{color:"red"}}>{errors.password}</p>}
+
+      <button type="submit">Register</button>
     </form>
   );
 }
